@@ -1,0 +1,36 @@
+%% Simplified WebTrusteeReports Data Pipeline - Target Architecture
+%% Render this file with any Mermaid viewer (VS Code Mermaid extension,
+%% https://mermaid.live, or GitHub Markdown that supports Mermaid).
+
+flowchart TD
+    TF["Terraform<br/>(infrastructure as code)"]
+    WIRE["Creates / wires AWS infrastructure"]
+    DBDEC{"use_existing_db ?"}
+    EXIST["Use existing Aurora PostgreSQL<br/>(do NOT create a new cluster)"]
+    NEW["Create new Aurora PostgreSQL cluster"]
+    SCHEMA['Create / use ONE schema:<br/>brz_webtrustee']
+
+    S3RAW[("S3 raw files bucket")]
+    READ["Glue reads raw S3 files<br/>one by one"]
+    PARSE["Glue parses / extracts values<br/>(CSV / XLSX / PDF)"]
+    READSCHEMA['Glue reads current<br/>brz_webtrustee table schema<br/>from Aurora']
+    BEDROCK["Amazon Bedrock Runtime<br/>(Glue sends extracted values + schema)"]
+    QWEN["Qwen3 235B A22B 2507<br/>mapping only - never writes DB, never SQL"]
+    MAP["Model returns strict JSON<br/>table / column mapping"]
+    VALIDATE["Python validation layer<br/>(real tables, real columns, types)<br/>controls what gets inserted"]
+    WRITE['Glue writes validated data directly into<br/>brz_webtrustee tables']
+    LOG['Glue logs success / failure in<br/>file_ingestion_log + load_control']
+    META[("Glue saves job run metadata<br/>as Parquet in S3")]
+
+    TF --> WIRE --> DBDEC
+    DBDEC -- "true" --> EXIST
+    DBDEC -- "false" --> NEW
+    EXIST --> SCHEMA
+    NEW --> SCHEMA
+
+    SCHEMA --> S3RAW
+    S3RAW --> READ --> PARSE --> READSCHEMA --> BEDROCK --> QWEN --> MAP --> VALIDATE --> WRITE --> LOG --> META
+
+    %% Rejected / unmapped side path (does not break the whole file)
+    VALIDATE -. "invalid / unmapped values" .-> REJECT['brz_webtrustee.rejected_record']
+    WRITE -. "on Aurora failure, still try" .-> META

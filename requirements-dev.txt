@@ -1,0 +1,7 @@
+# Developer / test-only dependencies.
+# Install with:  pip install -r requirements-dev.txt
+#
+# The runtime libraries (boto3, openpyxl, pypdf, pyarrow, psycopg2-binary) come
+# from requirements.txt and are also needed to run the tests.
+
+pytest>=7.4.0

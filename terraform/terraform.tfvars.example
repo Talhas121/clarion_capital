@@ -1,0 +1,65 @@
+########################################
+# Clarion CLO — example environment inputs
+# Copy this file to terraform.tfvars and adjust values as needed:
+#   Copy-Item terraform.tfvars.example terraform.tfvars   (Windows PowerShell)
+#
+# The existing DB credentials are referenced ONLY by Secrets Manager ARN.
+# Never put a DB username or password in this file.
+########################################
+
+aws_account_id  = "059314539891"
+aws_region      = "us-east-1"
+aws_cli_profile = "clarion059"
+
+# Existing S3 source bucket (already exists; referenced, not created)
+source_bucket      = "clarion-raw-ingestion-059314539891"
+source_base_prefix = "raw/WebTrusteeReports/"
+bucket_layout      = "one"
+
+# Networking
+vpc_mode            = "create"
+publicly_accessible = false
+egress_mode         = "vpc_endpoints"
+vpc_cidr            = "10.20.0.0/16"
+
+# Stack S3 buckets / prefixes
+raw_bucket_prefix       = "clarion-raw-ingestion-059314539891"
+metadata_output_s3_path = "s3://clarion-raw-ingestion-059314539891/audit/"
+glue_temp_s3_path       = "s3://clarion-raw-ingestion-059314539891/glue/temp/"
+
+# Existing Aurora PostgreSQL database
+# use existing_db_secret_arn (NOT a secret name). Terraform uses this ARN for
+# IAM; Glue/Python use it at runtime to fetch username/password.
+use_existing_db        = true
+existing_db_host       = "clo-automation.cluster-cbu6zhlkffil.us-east-1.rds.amazonaws.com"
+existing_db_port       = 5432
+existing_db_name       = "clo_automation_bronze"
+existing_db_secret_arn = "arn:aws:secretsmanager:us-east-1:059314539891:secret:rds!cluster-131e1fca-8d88-4f53-8fbb-86040240d155-FBQACJ"
+
+# Keep these only for optional new-db mode.
+# They should not be used to create a cluster when use_existing_db = true.
+cluster_identifier = "clo-automation"
+database_name      = "clo_automation_bronze"
+master_username    = "clarion_admin"
+pg_version         = "16"
+acu_min            = 0
+acu_max            = 16
+multi_az           = false
+
+# PostgreSQL schema
+schema_name = "brz_webtrustee"
+
+# Bedrock Qwen model
+llm_provider        = "bedrock"
+llm_model_id        = "qwen.qwen3-235b-a22b-2507-v1:0"
+llm_region          = "us-east-2"
+llm_temperature     = 0.0
+llm_max_tokens      = 4096
+llm_top_p           = 0.1
+llm_timeout_seconds = 120
+
+# Ops
+env         = "dev"
+name_prefix = "clarion"
+kms         = "create"
+deploy_mode = "apply"

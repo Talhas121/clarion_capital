@@ -1,0 +1,44 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- Terraform ----
+# Provider binaries are huge; state files can contain secrets. Never commit them.
+terraform/.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# ---- Secrets / local infra config ----
+# Keep terraform.tfvars.example in the repo; keep the real values out of git.
+terraform/terraform.tfvars
+*.auto.tfvars
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+aws-credentials*
+
+# ---- Editor / tooling ----
+.claude/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
